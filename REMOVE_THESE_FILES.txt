@@ -1,0 +1,9 @@
+Remove these Supabase-era files from your existing project:
+
+1. src/supabase.js
+2. supabase/  (the complete folder, including both old SQL files)
+3. package-lock.json  (the old lockfile contains Supabase dependencies; regenerate it with `npm install`)
+
+Also remove any Vercel environment variables beginning with VITE_SUPABASE_ after you have confirmed the Firebase version works.
+
+Do not delete the Supabase account/project until you have verified that you no longer need its old data.
