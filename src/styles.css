@@ -522,3 +522,73 @@
     margin-right: 19px;
   }
 }
+
+
+
+/* Cloud Library - Safe Delete Controls */
+
+.vault-folder-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #2b4051;
+}
+
+.vault-folder-entry .vault-folder-row {
+  flex: 1;
+  border-bottom: 0;
+}
+
+.vault-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #62404a;
+  border-radius: 8px;
+  background: #291b27;
+  color: #f09aaa;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.vault-delete:hover {
+  background: #49232f;
+  border-color: #e47d91;
+}
+
+.vault-delete:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.vault-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vault-file .vault-filename {
+  flex: 1;
+  min-width: 0;
+}
+
+.vault-file .vault-download {
+  flex-shrink: 0;
+}
+
+@media(max-width: 500px) {
+  .vault-file {
+    flex-wrap: wrap;
+  }
+
+  .vault-file .vault-filename {
+    flex-basis: 100%;
+  }
+
+  .vault-file .vault-download {
+    margin-left: auto;
+  }
+}

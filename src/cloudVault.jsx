@@ -17,6 +17,7 @@ import { auth } from './firebase.js'
 
 const DEFAULT_LIMIT = 10_000_000_000
 const GIB = 1024 ** 3
+const [deleting, setDeleting] = useState('')
 
 function readableBytes(value) {
   const n = Number(value || 0)
@@ -268,6 +269,89 @@ export default function CloudVault({ session }) {
     }
   }
 
+  
+  async function deleteFile(item) {
+    if (!window.confirm(
+      `Permanently delete "${item.filename}" from your cloud vault? Your laptop and Mcqueen local files will NOT be deleted.`
+    )) return
+  
+    setError('')
+    setNotice('')
+    setDeleting(`file:${item.id}`)
+  
+    try {
+      await api('/api/b2/delete', {
+        method: 'POST',
+        body: JSON.stringify({
+          fileId: item.id,
+        }),
+      })
+  
+      setNotice(`${item.filename} deleted from cloud successfully.`)
+      await load()
+    } catch (e) {
+      setError(`File deletion failed: ${e.message}`)
+      await load()
+    } finally {
+      setDeleting('')
+    }
+  }
+  
+  async function deleteFolder(folderName) {
+    const folderPath = currentFolder
+      ? `${currentFolder}/${folderName}`
+      : folderName
+  
+    if (!window.confirm(
+      `Permanently delete all cloud files inside "${folderPath}"? Your laptop and Mcqueen local files will NOT be deleted.`
+    )) return
+  
+    setError('')
+    setNotice('')
+    setDeleting(`folder:${folderPath}`)
+  
+    let totalDeleted = 0
+  
+    try {
+      let hasMore = true
+  
+      while (hasMore) {
+        setProgress(
+          `Deleting ${folderPath} · ${totalDeleted} files removed...`
+        )
+  
+        const result = await api('/api/b2/delete-folder', {
+          method: 'POST',
+          body: JSON.stringify({
+            relativePath: folderPath,
+          }),
+        })
+  
+        totalDeleted += Number(result.deletedCount || 0)
+        hasMore = Boolean(result.hasMore)
+  
+        if (hasMore && result.deletedCount === 0) {
+          throw new Error('Deletion made no progress. Refresh and retry.')
+        }
+      }
+  
+      setNotice(
+        `${totalDeleted} cloud files deleted from ${folderPath}.`
+      )
+  
+      await load()
+    } catch (e) {
+      setError(
+        `Folder deletion stopped after ${totalDeleted} files: ${e.message}`
+      )
+  
+      await load()
+    } finally {
+      setDeleting('')
+      setProgress('')
+    }
+  }
+  
   const folderView = useMemo(() => {
     const folders = new Set()
     const files = []
@@ -587,21 +671,45 @@ export default function CloudVault({ session }) {
             </div>
           ) : (
             <div className="vault-table">
-              {!searching && folderView.folders.map(folder => (
-                <button
-                  type="button"
-                  className="vault-folder-row"
-                  key={folder}
-                  onClick={() => openFolder(folder)}
-                >
-                  <span>
-                    <Folder size={19} />
-                    <b>{folder}</b>
-                  </span>
+            
+{!searching && folderView.folders.map(folder => {
+  const folderPath = currentFolder
+    ? `${currentFolder}/${folder}`
+    : folder
 
-                  <ChevronRight size={17} />
-                </button>
-              ))}
+  return (
+    <div className="vault-folder-entry" key={folder}>
+      <button
+        type="button"
+        className="vault-folder-row"
+        onClick={() => openFolder(folder)}
+        disabled={Boolean(deleting) || uploading}
+      >
+        <span>
+          <Folder size={19} />
+          <b>{folder}</b>
+        </span>
+
+        <ChevronRight size={17} />
+      </button>
+
+      <button
+        type="button"
+        className="vault-delete"
+        title={`Delete folder ${folder}`}
+        aria-label={`Delete folder ${folder}`}
+        disabled={Boolean(deleting) || uploading}
+        onClick={() => deleteFolder(folder)}
+      >
+        {deleting === `folder:${folderPath}`
+          ? <LoaderCircle size={16} className="vault-spin" />
+          : <Trash2 size={16} />
+        }
+      </button>
+    </div>
+  )
+})}
+
 
               {visibleFiles.map(item => (
                 <div className="vault-file" key={item.id}>
@@ -622,7 +730,7 @@ export default function CloudVault({ session }) {
                   <button
                     type="button"
                     className="vault-download"
-                    disabled={Boolean(downloading)}
+                    disabled={Boolean(downloading) || Boolean(deleting)}
                     onClick={() => download(item)}
                   >
                     {downloading === item.id
@@ -632,6 +740,20 @@ export default function CloudVault({ session }) {
 
                     Download
                   </button>
+                  <button
+  type="button"
+  className="vault-delete"
+  title={`Delete ${visibleName(item)}`}
+  aria-label={`Delete ${visibleName(item)}`}
+  disabled={Boolean(downloading) || Boolean(deleting)}
+  onClick={() => deleteFile(item)}
+>
+  {deleting === `file:${item.id}`
+    ? <LoaderCircle size={16} className="vault-spin" />
+    : <Trash2 size={16} />
+  }
+</button>
+
                 </div>
               ))}
             </div>
