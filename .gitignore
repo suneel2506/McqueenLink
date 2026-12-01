@@ -6,3 +6,6 @@ dist/
 !.env.b2.example
 .vercel/
 .DS_Store
+
+.vercel
+.env*
