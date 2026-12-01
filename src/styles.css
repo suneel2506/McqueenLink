@@ -14,3 +14,157 @@
 
 /* Phase 5: live browser-to-cloud vault */
 .vault-panel{margin:0 0 19px;overflow:hidden}.vault-header{padding:24px 24px 15px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.vault-title{display:flex;align-items:center;gap:15px}.vault-icon{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:#153b46;color:#6de2e0}.vault-title h3{font:700 19px 'Space Grotesk';margin:5px 0 2px;color:#e8f8fa}.vault-title p{font-size:11px;color:#91aabd;margin:4px 0}.vault-actions{display:flex;gap:9px;align-items:center}.vault-upload{cursor:pointer;padding:12px 15px}.vault-upload:disabled{opacity:.55;cursor:wait}.vault-refresh,.vault-download{border:1px solid #395266;border-radius:8px;background:#0e2232;color:#9ed8dd;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 13px;font-size:11px;cursor:pointer}.vault-refresh:disabled,.vault-download:disabled{opacity:.5;cursor:wait}.vault-refresh:hover,.vault-download:hover{border-color:#66d4dc}.vault-privacy{margin:0 24px 15px;display:flex;align-items:center;gap:7px;color:#91b8b8;font-size:11px}.vault-message{margin:8px 24px 15px}.vault-empty{margin:0 24px 18px;border:1px dashed #2d5361;border-radius:13px;padding:29px 20px;display:flex;align-items:center;flex-direction:column;gap:9px;color:#6ed5da;text-align:center}.vault-empty b{color:#e3f5f6;font-size:13px}.vault-empty span{color:#8fa5b8;font-size:11px}.vault-loading{margin:18px 24px 24px;display:flex;align-items:center;gap:10px;color:#91b8c5;font-size:12px}.vault-table{margin:0 24px 12px;border-top:1px solid #2b4051}.vault-file{padding:13px 0;border-bottom:1px solid #2b4051;display:flex;align-items:center;justify-content:space-between;gap:18px}.vault-filename{display:flex;align-items:center;gap:12px;min-width:0;color:#70d5d9}.vault-filename>span{display:block;min-width:0}.vault-filename b{display:block;color:#e0ecf6;font-size:12px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:550px}.vault-filename small{display:block;color:#819aaf;font-size:11px;margin-top:4px}.vault-download{white-space:nowrap;padding:10px 12px}.vault-footnote{padding:0 24px 18px;margin:0;color:#788da4;font-size:10px;line-height:1.6}.vault-spin{animation:spin 1s linear infinite}@media(max-width:760px){.vault-header{padding:19px;align-items:stretch}.vault-title{align-items:flex-start}.vault-actions{justify-content:stretch;width:100%}.vault-actions button{flex:1}.vault-privacy,.vault-table,.vault-empty{margin-left:19px;margin-right:19px}.vault-filename b{max-width:190px}.vault-footnote{padding:0 19px 17px}}
+
+
+/* Mcqueen Device Pairing */
+
+.device-pair-panel {
+  padding: 24px;
+  margin-top: 17px;
+}
+
+.pair-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.pair-header h3 {
+  font: 700 19px 'Space Grotesk';
+  margin: 8px 0;
+}
+
+.pair-header p {
+  color: #91a5ba;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.pair-state {
+  flex-shrink: 0;
+  border: 1px solid #65516a;
+  background: #30243a;
+  color: #e4b3d5;
+  border-radius: 20px;
+  padding: 7px 11px;
+  font: 700 9px 'Space Grotesk';
+  letter-spacing: .08em;
+}
+
+.pair-state.active {
+  border-color: #2b776a;
+  background: #12352e;
+  color: #92e9ce;
+}
+
+.pair-connection {
+  margin-top: 18px;
+}
+
+.pair-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.pair-btn {
+  cursor: pointer;
+}
+
+.pair-btn:disabled,
+.pair-secondary:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.pair-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 15px;
+  border: 1px solid #395266;
+  border-radius: 9px;
+  background: #0e2232;
+  color: #9ed8dd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+.pair-secondary:hover {
+  border-color: #66d4dc;
+}
+
+.pair-secondary.danger {
+  color: #ffb5c1;
+  border-color: #754452;
+  background: #321e2a;
+}
+
+.pair-token-box {
+  margin-top: 20px;
+  padding: 16px;
+  background: #080f1d;
+  border: 1px solid #2b5360;
+  border-radius: 10px;
+}
+
+.pair-token-box > span {
+  display: block;
+  color: #71dadd;
+  font: 700 9px 'Space Grotesk';
+  letter-spacing: .12em;
+  margin-bottom: 12px;
+}
+
+.pair-token-box > code {
+  display: block;
+  color: #b5f2df;
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  user-select: all;
+  margin-bottom: 14px;
+}
+
+.pair-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  color: #78d7d5;
+}
+
+.pair-note svg {
+  flex-shrink: 0;
+}
+
+.pair-note p {
+  color: #829caf;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+@media(max-width:760px) {
+  .device-pair-panel {
+    padding: 19px;
+  }
+
+  .pair-header {
+    flex-direction: column;
+  }
+
+  .pair-actions {
+    flex-direction: column;
+  }
+
+  .pair-actions button {
+    width: 100%;
+  }
+}

@@ -47,18 +47,18 @@ function relativeTime(iso) {
   return `${Math.floor(diff / 86400)} days ago`
 }
 
-function isOnline(lastSeenAt) {
+function isOnline(lastSeenAt, deviceStatus) {
+  if (deviceStatus === 'offline') return false
+
   const timestamp = typeof lastSeenAt?.toDate === 'function'
     ? lastSeenAt.toDate().getTime()
     : new Date(lastSeenAt).getTime()
-  return Boolean(lastSeenAt && Number.isFinite(timestamp) && Date.now() - timestamp < 120000)
-}
 
-function Brand({ compact = false }) {
-  return <div className="brand">
-    <div className="brand-icon"><div className="brand-glyph">M</div></div>
-    {!compact && <div className="brand-copy"><b>MCQUEEN<span>LINK</span></b><small>HYBRID CLOUD / V8.0</small></div>}
-  </div>
+  return Boolean(
+    lastSeenAt &&
+    Number.isFinite(timestamp) &&
+    Date.now() - timestamp < 120000
+  )
 }
 
 function StatusBadge({ online, hasDevice }) {
@@ -221,11 +221,264 @@ function ActivityView({ device }) {
   </div>
 }
 
-function SettingsView({ session }) {
-  return <div className="view-content"><div className="view-header"><div><span className="card-overline">ACCOUNT / ENVIRONMENT</span><h2>Settings</h2><p>Your connected identity and deployment notes.</p></div></div>
-    <section className="panel settings-panel"><div className="setting-line"><span>Signed-in email</span><b>{session.user.email}</b></div><div className="setting-line"><span>Website hosting</span><b>Independent of Mcqueen server</b></div><div className="setting-line"><span>File storage provider</span><b>Private Backblaze B2 bucket (10 GB app quota)</b></div><div className="setting-line"><span>Device sync agent</span><b className="warm">Not installed yet</b></div><div className="setting-line"><span>Custom domain</span><b>mcqueenlink.duckdns.org (DNS currently separate)</b></div></section>
-    <div className="message-box"><ShieldCheck size={20}/><div><b>Keep your old V7 server private</b><p>V8 does not require port forwarding, a Cloudflare tunnel or publishing Mcqueen's existing 8090/8080 services. Only a future authenticated agent needs to connect outbound.</p></div></div>
-  </div>
+function SettingsView({ session, device, onRefresh }) {
+  const [pairingBusy, setPairingBusy] = useState(false)
+  const [revoking, setRevoking] = useState(false)
+  const [deviceToken, setDeviceToken] = useState('')
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+
+  const hasCredential = Boolean(device?.agent_token_hash)
+  const tokenActive = hasCredential && device?.agent_token_revoked === false
+  const canRevoke = tokenActive
+
+  const credentialState = !hasCredential
+    ? 'NOT PAIRED'
+    : device.agent_token_revoked
+      ? 'TOKEN REVOKED'
+      : 'TOKEN ACTIVE'
+
+  const connectionState = isOnline(
+    device?.last_seen_at,
+    device?.status
+  )
+    ? 'Online'
+    : tokenActive
+      ? 'Paired · waiting for heartbeat'
+      : 'Offline'
+
+  async function postApi(path) {
+    const idToken = await session.user.getIdToken()
+
+    const response = await fetch(path, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+      },
+    })
+
+    const result = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || `Request failed (${response.status})`
+      )
+    }
+
+    return result
+  }
+
+  async function generateToken() {
+    if (
+      tokenActive &&
+      !window.confirm(
+        'Generate a new token? The currently installed device token will immediately stop working.'
+      )
+    ) {
+      return
+    }
+
+    setPairingBusy(true)
+    setError('')
+    setNotice('')
+    setDeviceToken('')
+
+    try {
+      const result = await postApi('/api/agent/pair')
+
+      if (!result.token) {
+        throw new Error('The pairing API did not return a device token.')
+      }
+
+      setDeviceToken(result.token)
+
+      setNotice(
+        'Device token generated. Copy and securely save it now. It will not be shown again after leaving this page.'
+      )
+
+      await onRefresh()
+    } catch (err) {
+      setError(err.message || 'Could not generate device token.')
+    } finally {
+      setPairingBusy(false)
+    }
+  }
+
+  async function copyToken() {
+    try {
+      await navigator.clipboard.writeText(deviceToken)
+      setNotice('Device token copied successfully.')
+      setError('')
+    } catch {
+      setError(
+        'Clipboard access failed. Select and copy the token manually.'
+      )
+    }
+  }
+
+  async function revokeToken() {
+    if (
+      !window.confirm(
+        'Revoke the Mcqueen device token? The installed agent will no longer authenticate.'
+      )
+    ) {
+      return
+    }
+
+    setRevoking(true)
+    setError('')
+    setNotice('')
+
+    try {
+      await postApi('/api/agent/revoke')
+
+      setDeviceToken('')
+      setNotice('Device token revoked successfully.')
+
+      await onRefresh()
+    } catch (err) {
+      setError(err.message || 'Could not revoke device token.')
+    } finally {
+      setRevoking(false)
+    }
+  }
+
+  return (
+    <div className="view-content">
+      <div className="view-header">
+        <div>
+          <span className="card-overline">ACCOUNT / ENVIRONMENT</span>
+          <h2>Settings</h2>
+          <p>Your connected identity and deployment notes.</p>
+        </div>
+      </div>
+
+      <section className="panel settings-panel">
+        <div className="setting-line">
+          <span>Signed-in email</span>
+          <b>{session.user.email}</b>
+        </div>
+
+        <div className="setting-line">
+          <span>Website hosting</span>
+          <b>Independent of Mcqueen server</b>
+        </div>
+
+        <div className="setting-line">
+          <span>File storage provider</span>
+          <b>Private Backblaze B2 bucket (10 GB app quota)</b>
+        </div>
+
+        <div className="setting-line">
+          <span>Device sync agent</span>
+          <b className="warm">Pairing setup in progress</b>
+        </div>
+
+        <div className="setting-line">
+          <span>Custom domain</span>
+          <b>mcqueenlink.duckdns.org (DNS currently separate)</b>
+        </div>
+      </section>
+
+      <section className="panel device-pair-panel">
+        <div className="pair-header">
+          <div>
+            <span className="card-overline">DEVICE AUTHENTICATION</span>
+            <h3>Mcqueen Device Pairing</h3>
+            <p>
+              Securely connect your Debian home server to your
+              McqueenLink account.
+            </p>
+          </div>
+
+          <span className={`pair-state ${tokenActive ? 'active' : ''}`}>
+            {credentialState}
+          </span>
+        </div>
+
+        <div className="setting-line pair-connection">
+          <span>Server connection</span>
+          <b>{connectionState}</b>
+        </div>
+
+        <div className="pair-actions">
+          <button
+            type="button"
+            className="btn-primary pair-btn"
+            onClick={generateToken}
+            disabled={pairingBusy || revoking}
+          >
+            {pairingBusy
+              ? 'GENERATING TOKEN...'
+              : tokenActive
+                ? 'ROTATE DEVICE TOKEN'
+                : 'GENERATE DEVICE TOKEN'}
+            <KeyRound size={16} />
+          </button>
+
+          {canRevoke && (
+            <button
+              type="button"
+              className="pair-secondary danger"
+              onClick={revokeToken}
+              disabled={pairingBusy || revoking}
+            >
+              {revoking ? 'REVOKING...' : 'REVOKE TOKEN'}
+            </button>
+          )}
+        </div>
+
+        {deviceToken && (
+          <div className="pair-token-box">
+            <span>ONE-TIME DEVICE TOKEN</span>
+            <code>{deviceToken}</code>
+
+            <button
+              type="button"
+              className="pair-secondary"
+              onClick={copyToken}
+            >
+              <KeyRound size={15} />
+              COPY TOKEN
+            </button>
+          </div>
+        )}
+
+        {error && (
+          <div className="form-alert error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {notice && (
+          <div className="form-alert success" role="status">
+            {notice}
+          </div>
+        )}
+
+        <div className="pair-note">
+          <ShieldCheck size={18} />
+          <p>
+            The token is displayed only once and is stored on the
+            server as a SHA-256 hash. Generating a new token invalidates
+            the previous one. Never share this token publicly.
+          </p>
+        </div>
+      </section>
+
+      <div className="message-box">
+        <ShieldCheck size={20} />
+        <div>
+          <b>Keep your old V7 server private</b>
+          <p>
+            V8 does not require port forwarding, a Cloudflare tunnel
+            or publishing Mcqueen's existing 8090/8080 services.
+            The future sync agent will connect outbound.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function Dashboard({ session }) {
@@ -259,7 +512,7 @@ function Dashboard({ session }) {
     return () => clearInterval(interval)
   }, [refresh])
 
-  const online = isOnline(device?.last_seen_at)
+  const online = isOnline(device?.last_seen_at, device?.status)
   const cloudCopies = files.filter(f => f.cloud_object_key).length
   const storagePercent = device?.total_bytes > 0 ? Math.min(100, Math.round(Number(device.used_bytes) / Number(device.total_bytes) * 100)) : 0
 
@@ -293,7 +546,13 @@ function Dashboard({ session }) {
       </div>}
       {tab === 'files' && <FilesView files={files} session={session}/ >}
       {tab === 'activity' && <ActivityView device={device}/ >}
-      {tab === 'settings' && <SettingsView session={session}/ >}
+      {tab === 'settings' && (
+  <SettingsView
+    session={session}
+    device={device}
+    onRefresh={refresh}
+  />
+)}
       <footer className="dash-footer"><span>MCQUEENLINK // CLOUD CONTROL · V8.0</span><span>ENCRYPTED LOGIN · SERVER CONNECTION IS OPTIONAL FOR WEBSITE ACCESS</span></footer>
     </main>
   </div>
