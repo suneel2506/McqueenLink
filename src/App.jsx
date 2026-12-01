@@ -61,6 +61,23 @@ function isOnline(lastSeenAt, deviceStatus) {
   )
 }
 
+function Brand({ compact = false }) {
+  return (
+    <div className="brand">
+      <div className="brand-icon">
+        <div className="brand-glyph">M</div>
+      </div>
+
+      {!compact && (
+        <div className="brand-copy">
+          <b>MCQUEEN<span>LINK</span></b>
+          <small>HYBRID CLOUD / V8.0</small>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function StatusBadge({ online, hasDevice }) {
   const label = !hasDevice ? 'NOT CONNECTED' : online ? 'SERVER ONLINE' : 'SERVER OFFLINE'
   return <span className={`status-badge ${online ? 'online' : 'offline'}`}>
