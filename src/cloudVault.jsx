@@ -11,13 +11,14 @@ import {
   LockKeyhole,
   RefreshCw,
   Search,
+  Trash2,
   UploadCloud,
 } from 'lucide-react'
 import { auth } from './firebase.js'
 
 const DEFAULT_LIMIT = 10_000_000_000
 const GIB = 1024 ** 3
-const [deleting, setDeleting] = useState('')
+
 
 function readableBytes(value) {
   const n = Number(value || 0)
@@ -75,7 +76,7 @@ export default function CloudVault({ session }) {
 
   const inputRef = useRef(null)
   const folderInputRef = useRef(null)
-
+  const [deleting, setDeleting] = useState('')
   const [objects, setObjects] = useState([])
   const [quota, setQuota] = useState({
     usedBytes: 0,
