@@ -47,3 +47,27 @@ export function safeFilename(value) {
     .slice(0, 150)
   return cleaned || 'file'
 }
+
+
+export function safeRelativePath(value, fallback = 'file') {
+  const raw = String(value || fallback)
+    .normalize('NFKC')
+    .replace(/\\/g, '/')
+
+  const parts = raw
+    .split('/')
+    .filter(Boolean)
+
+  const safeParts = parts
+    .map(part =>
+      part
+        .replace(/[^a-zA-Z0-9._()-]/g, '_')
+        .replace(/^\.+/, '')
+        .slice(0, 150)
+    )
+    .filter(part => part && part !== '.' && part !== '..')
+
+  const result = safeParts.slice(-20).join('/').slice(0, 1024)
+
+  return result || safeFilename(fallback)
+}

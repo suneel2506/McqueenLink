@@ -168,3 +168,357 @@
     width: 100%;
   }
 }
+
+
+/* Sync Activity - Device Monitoring */
+
+.activity-live,
+.activity-metrics {
+  padding: 23px;
+  margin-bottom: 17px;
+}
+
+.activity-live-heading,
+.activity-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.activity-live-heading h3,
+.activity-section-heading h3 {
+  margin: 8px 0 5px;
+  font: 700 18px 'Space Grotesk';
+}
+
+.activity-live-heading p {
+  color: #91a5ba;
+  font-size: 11px;
+  margin: 0;
+}
+
+.activity-live-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.activity-live-grid > div,
+.activity-metric {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #243b4d;
+  border-radius: 9px;
+  background: #0b1725;
+}
+
+.activity-live-grid span,
+.activity-metric span {
+  display: block;
+  color: #8199ad;
+  font-size: 10px;
+  margin-bottom: 9px;
+}
+
+.activity-live-grid b {
+  display: block;
+  color: #d9edf3;
+  font: 700 12px 'Space Grotesk';
+  overflow-wrap: anywhere;
+}
+
+.activity-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.activity-metric strong {
+  display: block;
+  color: #9ee6dc;
+  font: 700 22px 'Space Grotesk';
+}
+
+.activity-metric small {
+  display: block;
+  color: #71899c;
+  font-size: 10px;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+
+.activity-empty {
+  padding: 14px;
+  margin: 16px 0 0;
+  border-radius: 8px;
+  background: #101f2e;
+  color: #91a5ba;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.activity-section-heading {
+  margin-bottom: 12px;
+}
+
+@media(max-width: 760px) {
+  .activity-live,
+  .activity-metrics {
+    padding: 17px;
+  }
+
+  .activity-live-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .activity-live-grid,
+  .activity-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width: 380px) {
+  .activity-live-grid,
+  .activity-metric-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+/* Cloud Library - folders, search and storage */
+
+.vault-storage {
+  margin: 0 24px 17px;
+  padding: 15px 16px;
+  background: #0b1725;
+  border: 1px solid #263e51;
+  border-radius: 10px;
+}
+
+.vault-storage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 11px;
+}
+
+.vault-storage-top span {
+  color: #829caf;
+  font: 700 9px 'Space Grotesk';
+  letter-spacing: .1em;
+}
+
+.vault-storage-top b {
+  color: #c5e8e8;
+  font: 700 11px 'Space Grotesk';
+}
+
+.vault-storage-track {
+  height: 7px;
+  background: #243647;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.vault-storage-fill {
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #36bdc4, #70e3cb);
+  transition: width .25s ease;
+}
+
+.vault-storage > small {
+  display: block;
+  color: #7f98aa;
+  font-size: 10px;
+  margin-top: 9px;
+}
+
+.vault-folder-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 13px;
+  border: 1px solid #395266;
+  border-radius: 8px;
+  background: #0e2232;
+  color: #9ed8dd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  cursor: pointer;
+}
+
+.vault-folder-upload:hover {
+  border-color: #66d4dc;
+}
+
+.vault-folder-upload:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.vault-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 24px 15px;
+}
+
+.vault-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #30485d;
+  border-radius: 8px;
+  background: #0b1725;
+  color: #86a5b7;
+}
+
+.vault-search:focus-within {
+  border-color: #59cbd0;
+}
+
+.vault-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #e4f4f6;
+  font-size: 11px;
+}
+
+.vault-search input::placeholder {
+  color: #6e8599;
+}
+
+.vault-sort {
+  max-width: 175px;
+  padding: 11px 12px;
+  border: 1px solid #30485d;
+  border-radius: 8px;
+  background: #0b1725;
+  color: #a9c5d0;
+  outline: none;
+  font-size: 10px;
+}
+
+.vault-breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 24px 13px;
+  color: #6e879b;
+}
+
+.vault-breadcrumbs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 2px;
+  border: 0;
+  background: transparent;
+  color: #8eabba;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.vault-breadcrumbs button:hover,
+.vault-breadcrumbs button.current {
+  color: #73dadd;
+}
+
+.vault-crumb-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.vault-search-label {
+  color: #70d5d9;
+  font-size: 10px;
+}
+
+.vault-folder-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 3px;
+  border: 0;
+  border-bottom: 1px solid #2b4051;
+  background: transparent;
+  color: #7edadd;
+  cursor: pointer;
+  text-align: left;
+}
+
+.vault-folder-row > span {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vault-folder-row b {
+  color: #d9eaf1;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.vault-folder-row:hover b {
+  color: #7edadd;
+}
+
+.vault-folder-row > svg {
+  flex-shrink: 0;
+  color: #7793a8;
+}
+
+@media(max-width: 760px) {
+  .vault-actions {
+    flex-wrap: wrap;
+  }
+
+  .vault-folder-upload,
+  .vault-upload {
+    flex: 1;
+  }
+
+  .vault-storage {
+    margin-left: 19px;
+    margin-right: 19px;
+  }
+
+  .vault-toolbar {
+    margin-left: 19px;
+    margin-right: 19px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vault-sort {
+    max-width: none;
+    width: 100%;
+  }
+
+  .vault-breadcrumbs {
+    margin-left: 19px;
+    margin-right: 19px;
+  }
+}

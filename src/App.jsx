@@ -227,15 +227,277 @@ function FilesView({ files, session }) {
   </div>
 }
 
+
 function ActivityView({ device }) {
-  return <div className="view-content"><div className="view-header"><div><span className="card-overline">SYNC ENGINE / STATUS</span><h2>Sync Activity</h2><p>Track when Mcqueen last connected to your online cloud.</p></div></div>
-    <section className="panel activity-card"><div className="activity-step done"><span className="step-dot"/><div><b>Always-online website</b><p>Frontend can be hosted independently on Vercel.</p></div><CheckCircle2 size={18}/></div>
-    <div className="activity-step done"><span className="step-dot"/><div><b>Secure private metadata</b><p>Firebase Authentication + owner-scoped Firestore rules.</p></div><CheckCircle2 size={18}/></div>
-    <div className="activity-step done"><span className="step-dot"/><div><b>Private Backblaze B2 cloud vault</b><p>Authenticated multipart uploads and temporary signed downloads are handled by the Vercel API.</p></div><CheckCircle2 size={18}/></div>
-    <div className="activity-step"><span className="step-dot"/><div><b>Install Mcqueen sync agent</b><p>When server starts, report heartbeat and safely sync selected folders.</p></div><span className="step-tag">PENDING</span></div>
-    </section>
-    <section className="panel last-sync"><span>LAST SERVER SYNC</span><strong>{relativeTime(device?.last_sync_at)}</strong><small>Automatically populated once the sync agent has been installed.</small></section>
-  </div>
+  const paired = Boolean(
+    device?.agent_token_hash &&
+    device?.agent_token_revoked === false
+  )
+
+  const online = isOnline(
+    device?.last_seen_at,
+    device?.status
+  )
+
+  const hasHeartbeat = Boolean(device?.last_seen_at)
+  const hasSynced = Boolean(device?.last_sync_at)
+
+  const pendingCount = Number.isFinite(device?.pending_count)
+    ? Math.max(0, Math.floor(device.pending_count))
+    : null
+
+  const memoryPercent =
+    device?.memory_total_bytes > 0
+      ? Math.round(
+          (device.memory_used_bytes / device.memory_total_bytes) * 100
+        )
+      : null
+
+  const diskPercent =
+    device?.total_bytes > 0
+      ? Math.round((device.used_bytes / device.total_bytes) * 100)
+      : null
+
+  function formatBytes(value) {
+    if (!Number.isFinite(value) || value < 0) return '—'
+    if (value === 0) return '0 B'
+
+    const units = ['B', 'KB', 'MB', 'GB', 'TB']
+    const index = Math.min(
+      Math.floor(Math.log(value) / Math.log(1024)),
+      units.length - 1
+    )
+
+    return `${(value / Math.pow(1024, index)).toFixed(
+      index === 0 ? 0 : 1
+    )} ${units[index]}`
+  }
+
+  const connectionLabel = online
+    ? 'ONLINE'
+    : paired
+      ? 'PAIRED · WAITING'
+      : 'NOT PAIRED'
+
+  return (
+    <div className="view-content">
+      <div className="view-header">
+        <div>
+          <span className="card-overline">SYNC ENGINE / STATUS</span>
+          <h2>Sync Activity</h2>
+          <p>Monitor Mcqueen connectivity, device health and synchronization.</p>
+        </div>
+      </div>
+
+      {/* Device connection */}
+      <section className="panel activity-live">
+        <div className="activity-live-heading">
+          <div>
+            <span className="card-overline">DEVICE MONITOR</span>
+            <h3>{device?.hostname || device?.device_name || 'Mcqueen'}</h3>
+            <p>
+              {device?.operating_system || 'Debian / Linux'}
+              {device?.agent_version
+                ? ` · Agent ${device.agent_version}`
+                : ''}
+            </p>
+          </div>
+
+          <span className={`pair-state ${online ? 'active' : ''}`}>
+            {connectionLabel}
+          </span>
+        </div>
+
+        <div className="activity-live-grid">
+          <div>
+            <span>Last heartbeat</span>
+            <b>
+              {hasHeartbeat
+                ? relativeTime(device.last_seen_at)
+                : 'Not received'}
+            </b>
+          </div>
+
+          <div>
+            <span>Last successful sync</span>
+            <b>
+              {hasSynced
+                ? relativeTime(device.last_sync_at)
+                : 'Not synced yet'}
+            </b>
+          </div>
+
+          <div>
+            <span>Pending queue</span>
+            <b>
+              {pendingCount === null ? '—' : pendingCount}
+            </b>
+          </div>
+
+          <div>
+            <span>Agent pairing</span>
+            <b>{paired ? 'Configured' : 'Not configured'}</b>
+          </div>
+        </div>
+      </section>
+
+      {/* Device metrics */}
+      <section className="panel activity-metrics">
+        <div className="activity-section-heading">
+          <div>
+            <span className="card-overline">SYSTEM TELEMETRY</span>
+            <h3>Mcqueen Health</h3>
+          </div>
+          <span className="step-tag">
+            {hasHeartbeat ? 'DEVICE DATA' : 'AWAITING AGENT'}
+          </span>
+        </div>
+
+        <div className="activity-metric-grid">
+          <div className="activity-metric">
+            <span>CPU Usage</span>
+            <strong>
+              {Number.isFinite(device?.cpu_percent)
+                ? `${device.cpu_percent.toFixed(1)}%`
+                : '—'}
+            </strong>
+          </div>
+
+          <div className="activity-metric">
+            <span>Memory Usage</span>
+            <strong>
+              {memoryPercent === null ? '—' : `${memoryPercent}%`}
+            </strong>
+            <small>
+              {formatBytes(device?.memory_used_bytes)} / {formatBytes(device?.memory_total_bytes)}
+            </small>
+          </div>
+
+          <div className="activity-metric">
+            <span>Sync Disk Usage</span>
+            <strong>
+              {diskPercent === null ? '—' : `${diskPercent}%`}
+            </strong>
+            <small>
+              {formatBytes(device?.used_bytes)} / {formatBytes(device?.total_bytes)}
+            </small>
+          </div>
+
+          <div className="activity-metric">
+            <span>Temperature</span>
+            <strong>
+              {Number.isFinite(device?.temperature_celsius)
+                ? `${device.temperature_celsius.toFixed(1)}°C`
+                : '—'}
+            </strong>
+          </div>
+        </div>
+
+        {!hasHeartbeat && (
+          <p className="activity-empty">
+            System telemetry will appear here after the Mcqueen
+            sync agent is installed and sends its first heartbeat.
+          </p>
+        )}
+      </section>
+
+      {/* Setup progress */}
+      <section className="panel activity-card">
+        <div className="activity-section-heading">
+          <div>
+            <span className="card-overline">PLATFORM READINESS</span>
+            <h3>Integration Progress</h3>
+          </div>
+        </div>
+
+        <div className="activity-step done">
+          <span className="step-dot" />
+          <div>
+            <b>Always-online website</b>
+            <p>Frontend hosted independently on Vercel.</p>
+          </div>
+          <CheckCircle2 size={18} />
+        </div>
+
+        <div className="activity-step done">
+          <span className="step-dot" />
+          <div>
+            <b>Secure private metadata</b>
+            <p>Firebase Authentication and owner-scoped Firestore rules.</p>
+          </div>
+          <CheckCircle2 size={18} />
+        </div>
+
+        <div className="activity-step done">
+          <span className="step-dot" />
+          <div>
+            <b>Private Backblaze B2 cloud vault</b>
+            <p>Authenticated multipart uploads and temporary signed downloads.</p>
+          </div>
+          <CheckCircle2 size={18} />
+        </div>
+
+        <div className={`activity-step ${paired ? 'done' : ''}`}>
+          <span className="step-dot" />
+          <div>
+            <b>Mcqueen device pairing</b>
+            <p>
+              {paired
+                ? 'Device authentication credentials configured.'
+                : 'Generate a device token from Settings.'}
+            </p>
+          </div>
+          {paired
+            ? <CheckCircle2 size={18} />
+            : <span className="step-tag">PENDING</span>}
+        </div>
+
+        <div className={`activity-step ${online ? 'done' : ''}`}>
+          <span className="step-dot" />
+          <div>
+            <b>Device heartbeat</b>
+            <p>
+              {online
+                ? 'Mcqueen is reporting its device status.'
+                : 'Waiting for the first successful agent heartbeat.'}
+            </p>
+          </div>
+          {online
+            ? <CheckCircle2 size={18} />
+            : <span className="step-tag">PENDING</span>}
+        </div>
+
+        <div className={`activity-step ${hasSynced ? 'done' : ''}`}>
+          <span className="step-dot" />
+          <div>
+            <b>Selected folder synchronization</b>
+            <p>
+              {hasSynced
+                ? 'A sync timestamp has been reported by the device.'
+                : 'Waiting for the first folder synchronization.'}
+            </p>
+          </div>
+          {hasSynced
+            ? <CheckCircle2 size={18} />
+            : <span className="step-tag">PENDING</span>}
+        </div>
+      </section>
+
+      {/* Activity history */}
+      <section className="panel last-sync">
+        <span>LAST SERVER SYNC</span>
+        <strong>
+          {hasSynced
+            ? relativeTime(device.last_sync_at)
+            : 'No sync recorded'}
+        </strong>
+        <small>
+          File-level upload and download history will appear here
+          after activity logging is implemented.
+        </small>
+      </section>
+    </div>
+  )
 }
 
 function SettingsView({ session, device, onRefresh }) {
